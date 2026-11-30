@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29 11:36 UTC",
+ "generated_at": "2026-11-30 13:00 UTC",
  "last_yield_date": "2026-11-27",
  "y_now": 5.33,
  "next_auction": {
@@ -20514,6 +20514,6 @@
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
   "fred": "ok",
   "treasury_par": "ok",
-  "lseg": "ok (10 rows, opens yes)"
+  "lseg": "ok (9 rows, opens yes)"
  }
 }
