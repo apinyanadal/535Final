@@ -1,13 +1,13 @@
 {
- "run_at": "2026-11-30 13:00 UTC",
+ "run_at": "2026-12-01 20:32 UTC",
  "last_yield_date": "2026-11-27",
  "sources": {
   "fiscaldata": "ok",
   "treasurydirect": "ok",
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
   "fred": "ok",
-  "treasury_par": "ok",
-  "lseg": "ok (9 rows, opens yes)"
+  "treasury_par": "failed: HTTPError",
+  "lseg": "ok (10 rows, opens yes)"
  },
  "next_auction": {
   "date": "2026-12-10",
