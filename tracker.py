@@ -555,6 +555,9 @@ def compute(y, auctions, tlt, upcoming, now=None):
     use_tlt = len(tr) >= 60
     gross = float(tr.mean()) if use_tlt else gross_yield_based
     sd = float(tr.std()) if use_tlt else float(-sl * pre.std())
+    # TLT's price already rises with the income it accrues, so a short measured on TLT's price has paid
+    # the carry already. Carry is charged separately only on the yield-based estimate.
+    cost = SPREAD_COST + borrow + (0.0 if use_tlt else carry)
     net = gross - cost
     alpha = {
         "n": int(len(ev)), "since": START.strftime("%Y"),
@@ -569,7 +572,8 @@ def compute(y, auctions, tlt, upcoming, now=None):
         "gross_pct": r1(gross, 2), "gross_source": f"TLT from LSEG, {len(tr)} trades" if use_tlt else "average run-up x TLT move per bp",
         "tlt_trades": int(len(tr)), "tlt_hit_rate": r1((tr > 0).mean() * 100, 0) if use_tlt else None,
         "tlt_open_to_open": bool(have_open),
-        "spread_pct": SPREAD_COST, "carry_pct": r1(carry, 2), "borrow_pct": r1(borrow, 3), "cost_pct": r1(cost, 2),
+        "spread_pct": SPREAD_COST, "carry_pct": r1(carry, 2), "carry_in_price": bool(use_tlt),
+        "borrow_pct": r1(borrow, 3), "cost_pct": r1(cost, 2),
         "net_pct": r1(net, 2), "sd_pct": r1(sd, 2), "trades_per_year": TRADES_PER_YEAR,
         "net_year_pct": r1(net * TRADES_PER_YEAR, 1),
         "sharpe": r1(net / sd * math.sqrt(TRADES_PER_YEAR), 2) if sd else None,

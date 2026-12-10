@@ -3,3 +3,5 @@ pandas
 numpy
 requests
 pypdf
+scikit-learn
+exchange_calendars

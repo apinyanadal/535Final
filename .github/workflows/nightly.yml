@@ -1,6 +1,6 @@
 name: Nightly tracker
 
-# Rebuilds data/tracker.json every night: Treasury auctions, the 30-year yield, and TLT from LSEG.
+# Every night: the thesis tracker, then the backtest, the live record and the next window's orders.
 on:
   workflow_dispatch:
     inputs:
@@ -10,8 +10,9 @@ on:
         options: [run, no-lseg, diagnose]
         default: run
   schedule:
-    # 03:00 UTC = 10pm EST / 11pm EDT, after Treasury posts the day's par yields.
-    - cron: "0 3 * * *"
+    # 01:30 UTC = 8:30pm EST. After Treasury posts the day's par yields, and before 535Wheel's
+    # 03:00 UTC run, which copies orders/open_orders.json into the repo Sanji reads.
+    - cron: "30 1 * * *"
 
 concurrency:
   group: nightly-tracker
@@ -23,7 +24,7 @@ permissions:
 jobs:
   tracker:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,12 +39,17 @@ jobs:
 
       # Raw LSEG prices stay out of the public repo. They live in the Actions cache, so each night
       # only the last two weeks are requested from LSEG.
-      - name: Restore TLT cache
+      - name: Restore price cache
         uses: actions/cache/restore@v4
         with:
-          path: data/tlt.csv
-          key: tlt-${{ github.run_id }}
-          restore-keys: tlt-
+          path: |
+            data/tlt.csv
+            data/px_*.csv
+            data/div_*.csv
+          key: prices-${{ github.run_id }}
+          restore-keys: |
+            prices-
+            tlt-
 
       - name: Run tracker
         env:
@@ -58,15 +64,36 @@ jobs:
             *)        python tracker.py ;;
           esac
 
-      - name: Save TLT cache
+      - name: Refresh FOMC calendar
+        if: ${{ github.event.inputs.mode != 'diagnose' }}
+        continue-on-error: true
+        run: python fomc_calendar.py
+
+      - name: Run research, live record and orders
+        if: ${{ github.event.inputs.mode != 'diagnose' }}
+        env:
+          LSEG_APP_KEY: ${{ secrets.LSEG_APP_KEY }}
+          LSEG_USERNAME: ${{ secrets.LSEG_USERNAME }}
+          LSEG_PASSWORD: ${{ secrets.LSEG_PASSWORD }}
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+        run: |
+          if [ "$MODE" = "no-lseg" ]; then python research.py --no-lseg; else python research.py; fi
+
+      - name: Save price cache
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/tlt.csv
-          key: tlt-${{ github.run_id }}
+          path: |
+            data/tlt.csv
+            data/px_*.csv
+            data/div_*.csv
+          key: prices-${{ github.run_id }}
 
       - name: Commit tracker data
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Update tracker data"
-          file_pattern: "data/tracker.json data/events_30y.csv data/auctions_30y.csv data/dgs30.csv logs/latest.json"
+          file_pattern: >-
+            data/tracker.json data/events_30y.csv data/auctions_30y.csv data/dgs30.csv data/fomc_dates.csv
+            data/fred_*.csv data/research.json data/blotter.csv data/ledger.csv data/live.json
+            orders/open_orders.json logs/latest.json

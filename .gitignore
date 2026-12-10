@@ -1,4 +1,6 @@
 data/tlt.csv
+data/px_*.csv
+data/div_*.csv
 __pycache__/
 .pytest_cache/
 .venv/
