@@ -1,0 +1,23 @@
+{
+  "inception": "2026-11-24",
+  "start": "2010-01-01",
+  "design_end": "2019-12-31",
+  "equity": 100000,
+  "base_entry": 5,
+  "base_exit": 0,
+  "entry_grid": [7, 5, 3],
+  "exit_grid": [0, 1],
+  "sharpe_margin": 0.10,
+  "min_train": 36,
+  "threshold": 0.5,
+  "C": 1.0,
+  "features": ["trend", "fed", "vol", "fomc", "reopen"],
+  "instruments": {
+    "TLT":  {"rics": ["TLT.O"], "yahoo": "TLT", "side_cost_pct": 0.01, "borrow_pct": 0.5, "conid": null,
+             "name": "iShares 20+ Year Treasury Bond ETF"},
+    "EDV":  {"rics": ["EDV.P", "EDV.K", "EDV"], "yahoo": "EDV", "side_cost_pct": 0.04, "borrow_pct": 1.0, "conid": null,
+             "name": "Vanguard Extended Duration Treasury ETF"},
+    "ZROZ": {"rics": ["ZROZ.P", "ZROZ.K", "ZROZ"], "yahoo": "ZROZ", "side_cost_pct": 0.07, "borrow_pct": 1.0, "conid": null,
+             "name": "PIMCO 25+ Year Zero Coupon US Treasury ETF"}
+  }
+}

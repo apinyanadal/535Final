@@ -50,6 +50,8 @@ Keep the base trade (D-5 to D) unless another pair beats it by at least 0.10 in 
 - GO if the predicted probability is at least 0.5.
 - Simple rule tested alongside: skip any window that contains an FOMC decision.
 - The filter (or the simple rule) is used live only if its design-period net Sharpe beats the unfiltered trade.
+  If both beat it, the one with the higher design-period net Sharpe is used. Skipped windows count as zero
+  return, so every version is measured on the same calendar of auctions.
   Its test-period result is reported whatever it is.
 
 ## Backtest account
