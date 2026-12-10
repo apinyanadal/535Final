@@ -1,21 +1,21 @@
 {
- "run_at": "2026-12-10 17:46 UTC",
- "last_yield_date": "2026-12-09",
+ "run_at": "2026-12-10 23:42 UTC",
+ "last_yield_date": "2026-12-10",
  "sources": {
   "fiscaldata": "ok",
   "treasurydirect": "ok",
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
   "fred": "ok",
   "treasury_par": "ok",
-  "lseg": "ok (11 rows, opens yes)"
+  "lseg": "ok (4302 rows, opens yes)"
  },
  "next_auction": {
-  "date": "2026-12-10",
+  "date": "2027-01-13",
   "reopening": true,
-  "offering_bn": 22.0,
-  "status": "announced",
-  "entry": "2026-12-03"
+  "offering_bn": null,
+  "status": "tentative",
+  "entry": "2027-01-06"
  },
  "wrong_if_triggered": [],
- "rolling_excess_bp": "+4.6 bp"
+ "rolling_excess_bp": "+3.5 bp"
 }

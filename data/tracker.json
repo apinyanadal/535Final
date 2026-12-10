@@ -1,28 +1,28 @@
 {
- "generated_at": "2026-12-10 17:46 UTC",
- "last_yield_date": "2026-12-09",
- "y_now": 5.31,
+ "generated_at": "2026-12-10 23:42 UTC",
+ "last_yield_date": "2026-12-10",
+ "y_now": 5.3,
  "next_auction": {
-  "date": "2026-12-10",
+  "date": "2027-01-13",
   "reopening": true,
-  "offering_bn": 22.0,
-  "status": "announced",
-  "entry": "2026-12-03"
+  "offering_bn": null,
+  "status": "tentative",
+  "entry": "2027-01-06"
  },
- "in_window": true,
+ "in_window": false,
  "last_auction": {
-  "date": "2026-11-12",
-  "type": "new issue",
-  "size_bn": 25.0,
-  "high_yield": 5.441,
-  "y_start": 5.32,
-  "y_before": 5.35,
-  "pre_bp": 3.0,
-  "baseline_bp": 0.6,
-  "excess_bp": 2.4,
-  "early_bp": 2.0,
-  "roll_excess": 4.56,
-  "tlt_ret_pct": 0.975,
+  "date": "2026-12-10",
+  "type": "reopening",
+  "size_bn": 22.0,
+  "high_yield": 5.3,
+  "y_start": 5.42,
+  "y_before": 5.31,
+  "pre_bp": -11.0,
+  "baseline_bp": 0.7,
+  "excess_bp": -11.7,
+  "early_bp": 12.0,
+  "roll_excess": 3.52,
+  "tlt_ret_pct": -1.393,
   "tlt_note": ""
  },
  "cum": {
@@ -4262,7 +4262,8 @@
    "2026-12-04",
    "2026-12-07",
    "2026-12-08",
-   "2026-12-09"
+   "2026-12-09",
+   "2026-12-10"
   ],
   "run": [
    0.0,
@@ -8500,6 +8501,7 @@
    488.0,
    488.0,
    489.0,
+   482.0,
    482.0
   ],
   "other": [
@@ -12738,7 +12740,8 @@
    -414.0,
    -414.0,
    -414.0,
-   -414.0
+   -414.0,
+   -415.0
   ],
   "total": [
    2.0,
@@ -16976,10 +16979,11 @@
    74.0,
    74.0,
    75.0,
-   68.0
+   68.0,
+   67.0
   ],
   "run_days": 1020,
-  "other_days": 3216
+  "other_days": 3217
  },
  "path": {
   "k": [
@@ -17001,17 +17005,17 @@
    5
   ],
   "all": [
-   -0.33,
-   -1.37,
-   -1.26,
-   -1.44,
-   -1.04,
-   -0.89,
-   -0.44,
-   0.44,
-   0.96,
+   -0.36,
+   -1.35,
+   -1.25,
+   -1.38,
+   -0.98,
+   -0.83,
+   -0.41,
+   0.48,
+   1.0,
    1.38,
-   2.09,
+   2.08,
    1.38,
    1.48,
    1.57,
@@ -17019,29 +17023,28 @@
    1.55
   ],
   "recent": [
-   0.42,
-   0.0,
-   0.42,
-   0.17,
-   -0.33,
-   -0.25,
-   0.08,
-   1.37,
-   2.42,
-   4.13,
-   3.92,
-   5.33,
-   6.12,
-   5.92,
-   5.29,
-   4.67
+   0.33,
+   0.63,
+   0.96,
+   0.96,
+   0.71,
+   0.88,
+   0.96,
+   2.04,
+   3.04,
+   4.17,
+   3.63,
+   5.0,
+   5.87,
+   5.7,
+   4.78,
+   3.74
   ],
   "n_all": 203,
-  "n_recent": 24
+  "n_recent": 23
  },
  "live": {
   "dates": [
-   "2026-06-17",
    "2026-06-18",
    "2026-06-22",
    "2026-06-23",
@@ -17160,10 +17163,10 @@
    "2026-12-04",
    "2026-12-07",
    "2026-12-08",
-   "2026-12-09"
+   "2026-12-09",
+   "2026-12-10"
   ],
   "y": [
-   4.93,
    4.9,
    4.95,
    4.94,
@@ -17282,7 +17285,8 @@
    5.37,
    5.37,
    5.38,
-   5.31
+   5.31,
+   5.3
   ],
   "windows": [
    {
@@ -17331,6 +17335,13 @@
     "start": "2026-12-02",
     "end": "2026-12-09",
     "auction": "2026-12-10",
+    "pre_bp": -11.0,
+    "state": "done"
+   },
+   {
+    "start": "2027-01-05",
+    "end": "2027-01-12",
+    "auction": "2027-01-13",
     "pre_bp": null,
     "state": "next"
    }
@@ -17341,7 +17352,7 @@
    "id": 1,
    "label": "The concession disappears",
    "rule": "Average excess run-up over the last 24 auctions falls to 0 bp or below",
-   "current": "+4.6 bp",
+   "current": "+3.5 bp",
    "triggered": false
   },
   {
@@ -17355,39 +17366,40 @@
    "id": 3,
    "label": "Traders get in earlier",
    "rule": "Over the last 24 auctions, the yield rises more in sessions D-10 to D-6 than in D-5 to D-1 (D = auction day)",
-   "current": "earlier -0.3 bp vs window +4.5 bp",
+   "current": "earlier +0.7 bp vs window +3.5 bp",
    "triggered": false
   }
  ],
  "alpha": {
-  "n": 203,
+  "n": 204,
   "since": "2010",
-  "pre_mean_bp": 2.43,
+  "pre_mean_bp": 2.36,
   "pre_median_bp": 2.0,
-  "pre_sd_bp": 11.52,
+  "pre_sd_bp": 11.53,
   "hit_rate": 57.0,
-  "excess_mean_bp": 3.05,
-  "other_week_bp": -0.63,
-  "t_stat": 3.0,
+  "excess_mean_bp": 2.98,
+  "other_week_bp": -0.62,
+  "t_stat": 2.9,
   "years_positive": 14,
   "years": 17,
   "slope": -0.156,
   "slope_source": "LSEG TLT vs DGS30, last 2 years",
-  "gross_pct": 0.23,
-  "gross_source": "TLT from LSEG, 196 trades",
-  "tlt_trades": 196,
+  "gross_pct": 0.22,
+  "gross_source": "TLT from LSEG, 197 trades",
+  "tlt_trades": 197,
   "tlt_hit_rate": 52.0,
   "tlt_open_to_open": true,
   "spread_pct": 0.02,
   "carry_pct": 0.1,
+  "carry_in_price": true,
   "borrow_pct": 0.01,
-  "cost_pct": 0.13,
-  "net_pct": 0.1,
+  "cost_pct": 0.03,
+  "net_pct": 0.19,
   "sd_pct": 1.91,
   "trades_per_year": 12,
-  "net_year_pct": 1.2,
-  "sharpe": 0.18,
-  "y_now": 5.31
+  "net_year_pct": 2.3,
+  "sharpe": 0.35,
+  "y_now": 5.3
  },
  "by_year": [
   {
@@ -17488,9 +17500,9 @@
   },
   {
    "year": 2026,
-   "n": 11,
-   "pre": 3.5,
-   "excess": 3.2
+   "n": 12,
+   "pre": 2.3,
+   "excess": 2.0
   }
  ],
  "events": [
@@ -20538,6 +20550,21 @@
    "roll_excess": 4.56,
    "tlt_ret_pct": 0.975,
    "tlt_note": ""
+  },
+  {
+   "date": "2026-12-10",
+   "type": "reopening",
+   "size_bn": 22.0,
+   "high_yield": 5.3,
+   "y_start": 5.42,
+   "y_before": 5.31,
+   "pre_bp": -11.0,
+   "baseline_bp": 0.7,
+   "excess_bp": -11.7,
+   "early_bp": 12.0,
+   "roll_excess": 3.52,
+   "tlt_ret_pct": -1.393,
+   "tlt_note": ""
   }
  ],
  "sources": {
@@ -20546,6 +20573,6 @@
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
   "fred": "ok",
   "treasury_par": "ok",
-  "lseg": "ok (11 rows, opens yes)"
+  "lseg": "ok (4302 rows, opens yes)"
  }
 }
