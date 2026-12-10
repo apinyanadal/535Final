@@ -126,6 +126,10 @@
           and tested TLT from five sessions before to auction day. The base window is therefore not fully out of
           sample after 2020. EDV, ZROZ, the other timings and both filters had not been tested when the rules were
           written.</li>
+      <li><b>A first run on other prices.</b> Before ZROZ's LSEG history loaded, a run on Yahoo prices kept the five-session
+          timing and no filter: the seven-session window beat it by 0.07 of Sharpe there and by 0.12 on LSEG, just over the
+          0.10 bar. No rule changed between the two runs. The protocol names LSEG as the source, so this page reports
+          LSEG. A choice this close to the bar is fragile, and we read the results with that in mind.</li>
     </ul>
   </div>
 
@@ -368,7 +372,7 @@ function renderStrategy(d, R, L) {
   $("tradeText").innerHTML = `<b>The trade:</b> short ${iname}, at the open ${F.entry} sessions before each 30-year
     auction, and buy it back at ${exitTxt}. ${F.filter === "none" ? "Every window is traded." : "Only windows the " + VERS_LC[F.filter] + " passes are traded."}
     Section 4 shows how the rules picked the ETF and the timing.`;
-  $("tradeLife").textContent = `${held} sessions, about one calendar week. Twelve trades a year, one per 30-year auction:
+  $("tradeLife").textContent = `${held} sessions, about ${held <= 5 ? "one calendar week" : held <= 8 ? "a week and a half" : "two calendar weeks"}. Twelve trades a year, one per 30-year auction:
     four new issues (February, May, August, November) and eight reopenings. The money is in a trade about
     ${Math.round(100 * 12 * held / 252)}% of the time.`;
 
@@ -377,7 +381,7 @@ function renderStrategy(d, R, L) {
   const nTrig = d.wrong_if.filter(w => w.triggered).length;
   const T = M.test.strategy;
   const tiles = [
-    ["Live P&L since Nov 24", lt.length ? usd(pnl) : "$0", `${lt.length} window${lt.length === 1 ? "" : "s"} on $100,000`, pnl < 0 ? "bad" : pnl > 0 ? "ok" : ""],
+    ["Live P&L since Nov 24", lt.length ? usd(pnl) : "$0", `${lt.length} window${lt.length === 1 ? "" : "s"} traded${L.trades.length > lt.length ? `, ${L.trades.length - lt.length} skipped` : ""} · on $100,000`, pnl < 0 ? "bad" : pnl > 0 ? "ok" : ""],
     ["Next window", nx ? `${fmtDay(nx.entry).replace(/^\w+, /, "")} to ${fmtDay(nx.exit).replace(/^\w+, /, "")}` : "not scheduled",
       nx ? `short ${tk} · ${nx.go ? "GO" : "NO-GO"}${nx.fomc ? " · Fed decision inside" : ""}` : "", ""],
     [`Backtest, ${tyrs}`, `${sgn(T.gmrr_pct, 1)}% a year`, `Sharpe ${f2(T.sharpe)} · out of sample`, ""],
@@ -396,8 +400,12 @@ function renderStrategy(d, R, L) {
   if (L.trades.length) {
     const t = L.trades[L.trades.length - 1];
     const worse = hist.filter(v => v <= t.net_pct).length;
-    $("liveText").innerHTML = `The ${fmtDate(t.auction).replace(/ \d+,/, "")} window ${t.net_pct < 0 ? "lost" : "made"} ${pct(Math.abs(t.net_pct))}.
-      ${t.fomc ? "A scheduled Fed decision fell inside it, the risk we flagged in part 1. " : ""}One window says little on its own:
+    const mon = fmtDate(t.auction).replace(/ \d+,/, "");
+    $("liveText").innerHTML = (t.taken
+      ? `The ${mon} window ${t.net_pct < 0 ? "lost" : "made"} ${pct(Math.abs(t.net_pct))}.
+         ${t.fomc ? "A scheduled Fed decision fell inside it, the risk we flagged in part 1. " : ""}`
+      : `The rules skipped the ${mon} window because a scheduled Fed decision fell inside it, the risk we flagged in
+         part 1. Traded, it would have ${t.net_pct < 0 ? "lost" : "made"} ${pct(Math.abs(t.net_pct))}. `) + `One window says little on its own:
       ${worse} of the ${hist.length} windows since 2010 did ${t.net_pct < 0 ? "as badly or worse" : "this well or worse"}, and one trade's
       standard deviation is ${pct(A.full.sd_pct)} against an average of ${pct(A.full.net_pct)}.`;
   } else $("liveText").textContent = "";
@@ -422,7 +430,7 @@ function renderStrategy(d, R, L) {
   const ts = Object.values(c1.stats).map(s => s.test.sharpe), ds = Object.values(c1.stats).map(s => s.design.sharpe);
   $("capChoice1").textContent = `Net of costs, per trade. Sharpe is per trade, scaled to 12 trades a year. The rule picked
     ${c1.chosen}. The gap was small: design-period Sharpes ranged from ${f2(Math.min(...ds))} to ${f2(Math.max(...ds))}, and in
-    ${tyrs} all three landed between ${f2(Math.min(...ts))} and ${f2(Math.max(...ts))}. The longer-duration ETFs make more per
+    ${tyrs} ${Math.min(...ts) === Math.max(...ts) ? `all three had a Sharpe of ${f2(ts[0])}` : `all three landed between ${f2(Math.min(...ts))} and ${f2(Math.max(...ts))}`}. The longer-duration ETFs make more per
     trade but also swing more, in roughly the same proportion.`;
 
   // ---------- choice 2
@@ -460,8 +468,7 @@ function renderStrategy(d, R, L) {
   const last = k => N[k].v[N[k].v.length - 1];
   $("capNav").textContent = `$100,000 in January 2010 grew to $${Math.round(last("strategy")).toLocaleString()} in the strategy,
     against $${Math.round(last("cash")).toLocaleString()} in T-bills and $${Math.round(last("hold_tlt")).toLocaleString()} holding TLT.
-    The shaded part is the test: nothing after the dotted line was used to choose anything. Most of the time the account is in
-    cash, so most of its return is the T-bill rate plus the windows. Its beta to TLT is ${f2(R.beta_to_tlt)}: it gains in bond
+    The shaded part is the test: nothing after the dotted line was used to choose anything. Between windows the account sits in cash and earns the T-bill rate. Its beta to TLT is ${f2(R.beta_to_tlt)}: it gains in bond
     selloffs, but far less than a permanent short would, and it does not rely on rates trending up.`;
   const per = [["design", yrs], ["test", tyrs], ["full", "All years"]];
   $("tblMetrics").innerHTML = `<tr><th></th>${per.map(p => `<th class="n" colspan="2">${p[1]}</th>`).join("")}<th class="n">Volatility</th><th class="n">Worst drawdown</th></tr>
@@ -472,17 +479,18 @@ function renderStrategy(d, R, L) {
 
   // ---------- every trade
   const pt = R.per_trade.filter(t => t.net != null);
-  Plotly.newPlot("figTrades", [{ type:"bar", x:pt.map(t => t.auction), y:pt.map(t => t.taken ? t.net : 0), name:"Net return",
-      marker:{ color:pt.map(t => !t.taken ? C.muted : t.net >= 0 ? "rgba(79,209,139,0.75)" : "rgba(255,107,107,0.75)") },
+  Plotly.newPlot("figTrades", [{ type:"bar", x:pt.map(t => t.auction), y:pt.map(t => t.net), name:"Net return",
+      marker:{ color:pt.map(t => !t.taken ? "rgba(143,163,194,0.45)" : t.net >= 0 ? "rgba(79,209,139,0.75)" : "rgba(255,107,107,0.75)") },
       customdata:pt.map(t => [t.fomc ? "yes" : "no", t.taken ? "" : " (skipped)"]),
       hovertemplate:"%{x}: %{y:.2f}%%{customdata[1]}<br>Fed decision inside: %{customdata[0]}<extra></extra>" }],
     layout({ showlegend:false, bargap:0.15, yaxis:{ title:"Net return per trade (%)", gridcolor:C.line, zerolinecolor:C.text },
       shapes:[{ type:"line", xref:"x", yref:"paper", x0:P.design_end, x1:P.design_end, y0:0, y1:1, line:{ color:C.muted, dash:"dot" } }] }), cfg);
   const S = F.stats;
-  $("capTrades").textContent = `Each bar is one window, net of costs. ${yrs}: ${S.design.n} trades, average ${pct(S.design.mean_pct)},
-    profitable ${S.design.hit_rate.toFixed(0)}% of the time, t-statistic ${S.design.t_stat.toFixed(2)}. ${tyrs}: ${S.test.n} trades,
+  $("capTrades").textContent = `Each bar is one window, net of costs.${F.filter === "none" ? "" : " Grey bars are windows the filter skipped, drawn at what they would have returned; the account and the numbers below count them as zero."} ${yrs}: ${S.design.n} windows, average ${pct(S.design.mean_pct)},
+    profitable ${S.design.hit_rate.toFixed(0)}% of the time, t-statistic ${S.design.t_stat.toFixed(2)}. ${tyrs}: ${S.test.n} windows,
     average ${pct(S.test.mean_pct)}, profitable ${S.test.hit_rate.toFixed(0)}%, t-statistic ${S.test.t_stat.toFixed(2)}. ${S.design.mean_pct > 0 && S.test.mean_pct > 0
-    ? `The average is positive in both periods${Math.max(S.design.t_stat, S.test.t_stat) < 2 ? ", but neither period clears the usual t = 2 bar on its own" : ""}.` : ""}`;
+    ? `The average is positive in both periods${Math.max(S.design.t_stat, S.test.t_stat) < 2 ? ", but neither period clears the usual t = 2 bar on its own"
+        : S.design.t_stat < 2 ? `. Only ${tyrs} clears the usual t = 2 bar` : ", and both clear the usual t = 2 bar"}.` : ""}`;
 
   // ---------- filter
   const c3 = R.choice3, V = c3.versions, Dg = c3.diagnostics;
@@ -504,9 +512,14 @@ function renderStrategy(d, R, L) {
       We still do not use them. Switching now would mean choosing with the test period, which is the look-ahead the
       protocol exists to prevent. A filter that fails in the years used to build it and works in the years after is
       also what luck looks like.</p>` : "") +
-    `<p>The Fed rule is the one to watch. It costs nothing to compute, it has an economic reason (a Fed decision moves every
-    maturity and can swamp the concession), and it held up in ${tyrs}. If it keeps beating no filter over the next two
-    years of live trading, that would be a fair reason to adopt it then, with a new frozen rule.</p>`;
+    (c3.chosen === "none"
+      ? `<p>The Fed rule is the one to watch. It costs nothing to compute, it has an economic reason (a Fed decision moves every
+         maturity and can swamp the concession), and it held up in ${tyrs}. If it keeps beating no filter over the next two
+         years of live trading, that would be a fair reason to adopt it then, with a new frozen rule.</p>`
+      : `<p>The ${VERS_LC[c3.chosen]} has an economic reason: a Fed decision moves every maturity at once and can swamp a few
+         basis points of concession in one afternoon. Its edge in ${yrs} was modest, ${f2(V[c3.chosen].design.sharpe)} against
+         ${f2(V.none.design.sharpe)}. In ${tyrs}, which played no part in choosing it, it lifted Sharpe from ${f2(V.none.test.sharpe)}
+         to ${f2(V[c3.chosen].test.sharpe)}. ${V.logit.test.sharpe < V.none.test.sharpe ? `The logistic filter did worse than no filter in both periods.` : ""}</p>`);
   const conf = (c, title) => {
     const n = c.go_good + c.go_bad + c.skip_good + c.skip_bad, always = 100 * (c.go_good + c.skip_good) / n;
     const prec = c.go_good + c.go_bad ? 100 * c.go_good / (c.go_good + c.go_bad) : null;
@@ -520,7 +533,7 @@ function renderStrategy(d, R, L) {
   $("capConf").textContent = `Logistic filter, walk-forward. Accuracy was ${cd.acc.toFixed(0)}% in ${yrs} and ${ct.acc.toFixed(0)}% in
     ${tyrs}. Saying GO every time would have been right ${cd.always.toFixed(0)}% and ${ct.always.toFixed(0)}% of the time. When the
     model said GO, the window made money ${cd.prec == null ? "n/a" : cd.prec.toFixed(0)}% and ${ct.prec == null ? "n/a" : ct.prec.toFixed(0)}%
-    of the time. So the model barely tells good windows from bad ones. ${cd.n} of the ${yrs} windows were scored; the first
+    of the time. ${ct.acc < ct.always && cd.acc < cd.always ? "So the model did no better than always saying GO." : "So the model barely tells good windows from bad ones."} ${cd.n} of the ${yrs} windows were scored; the first
     ${P.min_train} had no model yet.`;
   const imp = c3.wf_importance;
   $("tblImp").innerHTML = `<tr><th>Input</th><th class="n">Average weight</th><th class="n">Same sign in</th><th class="n">Weight, model on all windows</th><th>Reading</th></tr>` +
@@ -543,7 +556,7 @@ function renderStrategy(d, R, L) {
   const slope = A.move_per_bp_pct, implied = slope == null ? null : -slope * d.alpha.pre_mean_bp;
   const cols = [["design", yrs], ["test", tyrs], ["full", "All years"]];
   const row = (label, f, note) => `<tr><td>${label}</td>${cols.map(([p]) => `<td class="n">${f(A[p])}</td>`).join("")}<td class="note">${note}</td></tr>`;
-  $("tblAlpha").innerHTML = `<tr><th>Per trade, ${tk}</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join("")}<th></th></tr>` +
+  $("tblAlpha").innerHTML = `<tr><th>Per trade, ${tk}, every window${F.filter === "none" ? "" : " before the filter"}</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join("")}<th></th></tr>` +
     row("Windows", a => a.n, "") +
     row("Price gain on the short", a => pct(a.price_pct), "open to open; includes the income the ETF accrued while we were short") +
     row("Dividends owed", a => pct(a.div_pct), A.full.div_pct === 0 ? `${tk} goes ex-dividend at the start of each quarter, before any window opens` : "dividends that went ex while short") +
@@ -554,9 +567,12 @@ function renderStrategy(d, R, L) {
     row("<b>Per year</b>", a => `<b>${sgn(12 * a.net_pct, 1)}%</b>`, "twelve trades, on top of the T-bill rate the cash earns");
   $("alphaText").innerHTML = `<p>The yield effect is strong: ${sgn(d.alpha.pre_mean_bp)} bp per window on average, t = ${d.alpha.t_stat.toFixed(1)} across
     ${d.alpha.n} auctions. ${slope == null ? "" : `${tk} moves about ${pct(Math.abs(slope), 2)} per basis point of the 30-year yield, so that
-    move alone implies about ${pct(implied)} per trade. The trade kept ${pct(A.full.price_pct)} before costs, ${Math.round(100 * A.full.price_pct / implied)}% of it.`}
-    The rest is lost because the trade runs open to open while the yield is measured close to close, and because the
-    ETF holds more than the bond being auctioned.</p>
+    move alone implies about ${pct(implied)} per trade. ${A.full.price_pct < implied
+      ? `The trade kept ${pct(A.full.price_pct)} before costs, ${Math.round(100 * A.full.price_pct / implied)}% of it. The rest is lost because
+         the trade runs open to open while the yield is measured close to close, and because the ETF holds more than the bond
+         being auctioned.`
+      : `The trade made ${pct(A.full.price_pct)} before costs. That is not a like-for-like comparison: the run-up is measured
+         over the five sessions before the auction, close to close, while the trade is held ${held} sessions, open to open.`}`}</p>
     <p>Costs take about ${Math.round(100 * (A.full.price_pct - A.full.net_pct) / A.full.price_pct)}% of the gross. ${-A.full.spread_pct > -A.full.borrow_pct ? `The bid/ask is the biggest part${tk === "TLT" ? "" : `, because ${tk} trades in far smaller size than TLT`}.` : ""} Carry is not a separate line: an ETF's price rises with the
     income it accrues, so a short measured on price has already paid it.</p>
     <p>The edge per trade is small against its noise. One trade's standard deviation is about ${Math.round(A.full.sd_pct / A.full.net_pct)} times
