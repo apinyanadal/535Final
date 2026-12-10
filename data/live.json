@@ -4,29 +4,29 @@
  "trades": [
   {
    "auction": "2026-12-10",
-   "entry": "2026-12-03",
+   "entry": "2026-12-01",
    "exit": "2026-12-10",
-   "p_entry": 57.25,
+   "p_entry": 57.64,
    "p_exit": 58.55,
-   "net_pct": -2.43,
+   "net_pct": -1.743,
    "fomc": true,
-   "p_good": 0.482,
-   "taken": true,
-   "pnl_usd": -2430.0
+   "p_good": 0.471,
+   "taken": false,
+   "pnl_usd": 0.0
   }
  ],
  "kill_switch": [],
  "next": {
   "auction": "2027-01-13",
-  "entry": "2027-01-06",
+  "entry": "2027-01-04",
   "exit": "2027-01-13",
   "schedule": "tentative",
   "fomc": false,
-  "p_good": 0.552,
+  "p_good": 0.628,
   "go": true,
   "features_final": false,
   "qty": 1691,
-  "filter": "none"
+  "filter": "fomc"
  },
  "order_note": "no orders written: set the IBKR conid for ZROZ in config.json"
 }
