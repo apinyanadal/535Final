@@ -99,3 +99,34 @@ def test_next_window_sessions():
     assert nx["entry"] == pd.Timestamp("2027-01-06")
     assert nx["exit"] == pd.Timestamp("2027-01-13")
     assert nx["night"] == pd.Timestamp("2027-01-05")
+
+
+class FakeLD:
+    """Fake LSEG: a fund that starts trading on `launch`; optionally drops the oldest rows of one chunk."""
+    def __init__(self, launch, drop_from=None, error_before_launch=False):
+        self.launch, self.drop_from, self.err = pd.Timestamp(launch), drop_from, error_before_launch
+
+    def get_history(self, universe, fields, interval, start, end):
+        a, b = pd.Timestamp(start), pd.Timestamp(end) - pd.Timedelta(days=1)
+        if self.err and b < self.launch:
+            raise RuntimeError("No data to return")
+        days = pd.bdate_range(max(a, self.launch), b)
+        if self.drop_from is not None and a == pd.Timestamp(self.drop_from):
+            days = days[60:]                      # what a silently capped request looks like
+        return pd.DataFrame({"OPEN_PRC": 50.0, "TRDPRC_1": 50.0}, index=days)
+
+
+def test_lseg_history_accepts_fund_launch(monkeypatch):
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    out = R.lseg_history(FakeLD("2009-10-30"), "ZROZ.P", pd.Timestamp("2009-06-01"), pd.Timestamp("2016-12-30"))
+    assert out.index.min() == pd.Timestamp("2009-10-30")
+    out = R.lseg_history(FakeLD("2012-03-01", error_before_launch=True), "X", pd.Timestamp("2009-06-01"),
+                         pd.Timestamp("2016-12-30"))
+    assert out.index.min() == pd.Timestamp("2012-03-01")
+
+
+def test_lseg_history_still_catches_truncation(monkeypatch):
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    with pytest.raises(Exception, match="truncated"):
+        R.lseg_history(FakeLD("2009-06-01", drop_from="2011-06-02"), "TLT.O", pd.Timestamp("2009-06-01"),
+                       pd.Timestamp("2016-12-30"))

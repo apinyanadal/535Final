@@ -73,14 +73,25 @@ def lseg_history(ld, ric, start, end):
     frames, a, end = [], pd.Timestamp(start), pd.Timestamp(end)
     while a <= end:
         b = min(a + pd.DateOffset(years=2), end)
-        df = ld.get_history(universe=ric, fields=["OPEN_PRC", "TRDPRC_1"], interval="daily",
-                            start=a.date().isoformat(), end=(b + pd.Timedelta(days=1)).date().isoformat())
-        chunk = T.parse_tlt_frame(df)
-        if (b - a).days > 20 and (chunk.empty or chunk.index.min() > a + pd.Timedelta(days=10)):
+        try:
+            df = ld.get_history(universe=ric, fields=["OPEN_PRC", "TRDPRC_1"], interval="daily",
+                                start=a.date().isoformat(), end=(b + pd.Timedelta(days=1)).date().isoformat())
+            chunk = T.parse_tlt_frame(df)
+        except Exception:
+            if any(len(f) for f in frames):
+                raise
+            chunk = pd.DataFrame()                 # before the fund existed LSEG returns an error
+        started = any(len(f) for f in frames)
+        # A capped request drops the oldest rows, so a late first date means truncation. The one exception is
+        # the chunk where the fund starts trading (ZROZ launched in October 2009): nothing has been kept yet.
+        if (b - a).days > 20 and started and (chunk.empty or chunk.index.min() > a + pd.Timedelta(days=10)):
             raise StopRun(f"LSEG history for {ric} looks truncated from {a.date()}")
         frames.append(chunk)
         a = b + pd.Timedelta(days=1)
         time.sleep(0.4)
+    frames = [f for f in frames if len(f)]
+    if not frames:
+        return pd.DataFrame(columns=["open", "close"])
     out = pd.concat(frames).astype(float)
     return out[~out.index.duplicated(keep="last")].sort_index()
 
@@ -137,18 +148,23 @@ def load_instruments(status, use_lseg=True):
     try:
         for tk, ic in INSTR.items():
             px_path, dv_path = DATA / f"px_{tk}.csv", DATA / f"div_{tk}.csv"
+            src_path = DATA / f"px_{tk}_source.csv"           # which source the cached prices came from
             old_px = pd.read_csv(px_path, index_col=0, parse_dates=True) if px_path.exists() else pd.DataFrame()
+            old_src = src_path.read_text(encoding="utf-8").strip() if src_path.exists() else ""
             old_dv = pd.read_csv(dv_path, parse_dates=["ex_date"]) if dv_path.exists() else pd.DataFrame()
             px = dv = None
             src = {"prices": None, "dividends": None}
             if ld is not None:
                 for ric in ic["rics"]:
                     try:
-                        start = (old_px.index.max() - pd.Timedelta(days=14)) if len(old_px) else pd.Timestamp("2009-06-01")
+                        # Top up the cache only if it came from this same LSEG code; otherwise download it all,
+                        # so prices from two sources are never spliced together.
+                        top_up = len(old_px) and old_src == f"LSEG {ric}"
+                        start = (old_px.index.max() - pd.Timedelta(days=14)) if top_up else pd.Timestamp("2009-06-01")
                         new = lseg_history(ld, ric, start, pd.Timestamp(date.today()))
                         if new.empty or new["open"].notna().mean() < 0.9:
                             raise StopRun(f"{ric}: no usable opens")
-                        px = pd.concat([f for f in (old_px, new) if len(f)]).astype(float)
+                        px = pd.concat([f for f in ((old_px if top_up else None), new) if f is not None and len(f)]).astype(float)
                         px = px[~px.index.duplicated(keep="last")].sort_index()
                         src["prices"] = f"LSEG {ric}"
                         try:
@@ -180,6 +196,7 @@ def load_instruments(status, use_lseg=True):
             px["open"] = px["open"].fillna(px["close"].shift(1))   # a missing open is rare; use the prior close
             px = px.dropna()
             px.to_csv(px_path)
+            src_path.write_text(str(src["prices"]) + "\n", encoding="utf-8")
             dv.to_csv(dv_path, index=False)
             out[tk] = {"px": px, "div": dv}
     finally:
