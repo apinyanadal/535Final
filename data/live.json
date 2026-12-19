@@ -25,7 +25,7 @@
   "p_good": 0.598,
   "go": true,
   "features_final": false,
-  "qty": 1729,
+  "qty": 1727,
   "filter": "fomc"
  },
  "order_note": "no orders written: set the IBKR conid for ZROZ in config.json"
