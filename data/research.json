@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19 06:39 UTC",
+ "generated_at": "2026-12-20 06:48 UTC",
  "sources": {
   "TLT": {
    "prices": "LSEG TLT.O",
@@ -13,7 +13,7 @@
    "prices": "LSEG ZROZ.P",
    "dividends": "LSEG ZROZ.P"
   },
-  "fred_DGS2": "failed: HTTPError",
+  "fred_DGS2": "ok",
   "fred_DTB3": "failed: HTTPError"
  },
  "protocol": {
