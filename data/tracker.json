@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-21 07:33 UTC",
- "last_yield_date": "2026-12-18",
- "y_now": 5.37,
+ "generated_at": "2026-12-22 07:43 UTC",
+ "last_yield_date": "2026-12-21",
+ "y_now": 5.41,
  "next_auction": {
   "date": "2027-01-13",
   "reopening": true,
@@ -4269,7 +4269,8 @@
    "2026-12-15",
    "2026-12-16",
    "2026-12-17",
-   "2026-12-18"
+   "2026-12-18",
+   "2026-12-21"
   ],
   "run": [
    0.0,
@@ -8507,6 +8508,7 @@
    488.0,
    488.0,
    489.0,
+   482.0,
    482.0,
    482.0,
    482.0,
@@ -12759,7 +12761,8 @@
    -421.0,
    -415.0,
    -407.0,
-   -408.0
+   -408.0,
+   -404.0
   ],
   "total": [
    2.0,
@@ -17004,10 +17007,11 @@
    61.0,
    67.0,
    75.0,
-   74.0
+   74.0,
+   78.0
   ],
   "run_days": 1020,
-  "other_days": 3223
+  "other_days": 3224
  },
  "path": {
   "k": [
@@ -17069,7 +17073,6 @@
  },
  "live": {
   "dates": [
-   "2026-06-29",
    "2026-06-30",
    "2026-07-01",
    "2026-07-02",
@@ -17188,10 +17191,10 @@
    "2026-12-15",
    "2026-12-16",
    "2026-12-17",
-   "2026-12-18"
+   "2026-12-18",
+   "2026-12-21"
   ],
   "y": [
-   4.86,
    4.91,
    4.97,
    4.98,
@@ -17310,7 +17313,8 @@
    5.24,
    5.3,
    5.38,
-   5.37
+   5.37,
+   5.41
   ],
   "windows": [
    {
@@ -17399,7 +17403,7 @@
   "t_stat": 2.9,
   "years_positive": 14,
   "years": 17,
-  "slope": -0.156,
+  "slope": -0.155,
   "slope_source": "LSEG TLT vs DGS30, last 2 years",
   "gross_pct": 0.22,
   "gross_source": "TLT from LSEG, 197 trades",
@@ -17416,7 +17420,7 @@
   "trades_per_year": 12,
   "net_year_pct": 2.3,
   "sharpe": 0.35,
-  "y_now": 5.37
+  "y_now": 5.41
  },
  "by_year": [
   {
@@ -20588,8 +20592,8 @@
   "fiscaldata": "ok",
   "treasurydirect": "ok",
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
-  "fred": "failed: HTTPError",
+  "fred": "ok",
   "treasury_par": "ok",
-  "lseg": "ok (10 rows, opens yes)"
+  "lseg": "ok (11 rows, opens yes)"
  }
 }
