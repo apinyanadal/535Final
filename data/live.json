@@ -22,10 +22,10 @@
   "exit": "2027-01-13",
   "schedule": "tentative",
   "fomc": false,
-  "p_good": 0.598,
+  "p_good": 0.583,
   "go": true,
   "features_final": false,
-  "qty": 1744,
+  "qty": 1749,
   "filter": "fomc"
  },
  "order_note": "no orders written: set the IBKR conid for ZROZ in config.json"
