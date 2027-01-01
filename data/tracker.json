@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-31 08:13 UTC",
- "last_yield_date": "2026-12-30",
- "y_now": 5.47,
+ "generated_at": "2027-01-01 08:41 UTC",
+ "last_yield_date": "2026-12-31",
+ "y_now": 5.59,
  "next_auction": {
   "date": "2027-01-13",
   "reopening": true,
   "offering_bn": null,
-  "status": "tentative",
+  "status": "announced",
   "entry": "2027-01-06"
  },
  "in_window": false,
@@ -4276,7 +4276,8 @@
    "2026-12-24",
    "2026-12-28",
    "2026-12-29",
-   "2026-12-30"
+   "2026-12-30",
+   "2026-12-31"
   ],
   "run": [
    0.0,
@@ -8514,6 +8515,7 @@
    488.0,
    488.0,
    489.0,
+   482.0,
    482.0,
    482.0,
    482.0,
@@ -12780,7 +12782,8 @@
    -402.0,
    -401.0,
    -399.0,
-   -398.0
+   -398.0,
+   -386.0
   ],
   "total": [
    2.0,
@@ -17032,10 +17035,11 @@
    80.0,
    81.0,
    83.0,
-   84.0
+   84.0,
+   96.0
   ],
   "run_days": 1020,
-  "other_days": 3230
+  "other_days": 3231
  },
  "path": {
   "k": [
@@ -17097,7 +17101,6 @@
  },
  "live": {
   "dates": [
-   "2026-07-09",
    "2026-07-10",
    "2026-07-13",
    "2026-07-14",
@@ -17216,10 +17219,10 @@
    "2026-12-24",
    "2026-12-28",
    "2026-12-29",
-   "2026-12-30"
+   "2026-12-30",
+   "2026-12-31"
   ],
   "y": [
-   5.05,
    5.06,
    5.1,
    5.08,
@@ -17338,7 +17341,8 @@
    5.43,
    5.44,
    5.46,
-   5.47
+   5.47,
+   5.59
   ],
   "windows": [
    {
@@ -17435,7 +17439,7 @@
   "tlt_hit_rate": 52.0,
   "tlt_open_to_open": true,
   "spread_pct": 0.02,
-  "carry_pct": 0.1,
+  "carry_pct": 0.11,
   "carry_in_price": true,
   "borrow_pct": 0.01,
   "cost_pct": 0.03,
@@ -17444,7 +17448,7 @@
   "trades_per_year": 12,
   "net_year_pct": 2.3,
   "sharpe": 0.35,
-  "y_now": 5.47
+  "y_now": 5.59
  },
  "by_year": [
   {
@@ -20617,7 +20621,7 @@
   "treasurydirect": "ok",
   "tentative_schedule": "ok (TentativeAuctionScheduleQ42026.pdf)",
   "fred": "ok",
-  "treasury_par": "ok",
+  "treasury_par": "failed: HTTPError",
   "lseg": "ok (11 rows, opens yes)"
  }
 }
